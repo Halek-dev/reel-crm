@@ -102,3 +102,7 @@ deploy. The next start applies it.
 | `npm run build` / `npm start` | Production build, then migrate and serve |
 | `npm run cron:ping` | Call `/api/cron` once (for a Railway cron service) |
 | `npm run user:login -- email "password" "Name"` | Create an Admin, or reset that person's password |
+
+## License
+
+MIT, see [LICENSE](LICENSE).
