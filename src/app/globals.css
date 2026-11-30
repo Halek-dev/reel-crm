@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+/* Reel CRM · "Standard" direction: zinc neutrals, one indigo accent,
+   teal = posted, amber = empty slot, red = missed. */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+  --color-ink: #18181b;
+  --color-ink-2: #3f3f46;
+  --color-muted: #52525b;
+  --color-subtle: #71717a;
+  --color-faint: #a1a1aa;
+  --color-line: #ebebee;
+  --color-line-strong: #e4e4e7;
+  --color-panel: #fafafa;
+  --color-hover: #f4f4f5;
+
+  --color-accent: #4f46e5;
+  --color-accent-hover: #4338ca;
+  --color-accent-soft: #eef2ff;
+  --color-accent-ink: #3730a3;
+  --color-accent-dot: #6366f1;
+
+  --color-posted: #0f766e;
+  --color-posted-soft: #ecfdf5;
+  --color-posted-ink: #0f5f59;
+
+  --color-empty: #f59e0b;
+  --color-empty-soft: #fef3c7;
+  --color-empty-ink: #92400e;
+  --color-empty-row: #fffbeb;
+
+  --color-missed: #dc2626;
+  --color-missed-soft: #fef2f2;
+  --color-missed-ink: #991b1b;
+}
+
+/* Base layer, so utility classes can still override these. */
+@layer base {
+  html {
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-white text-ink;
+  }
+
+  ::selection {
+    background: #e0e7ff;
+    color: #18181b;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-dot);
+    outline-offset: 2px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #d4d4d8 transparent;
+  }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-accent);
+  }
+}
+
+@utility card {
+  @apply rounded-[10px] border border-line bg-white;
+}
+@utility btn {
+  @apply inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[7px] border px-3 text-[13px] font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn border-accent-hover bg-accent text-white shadow-[0_1px_2px_rgba(24,24,27,0.12)] hover:bg-accent-hover;
+}
+@utility btn-secondary {
+  @apply btn border-line-strong bg-white text-ink shadow-[0_1px_2px_rgba(24,24,27,0.05)] hover:border-zinc-300 hover:bg-panel;
+}
+@utility btn-ghost {
+  @apply btn border-transparent text-muted hover:bg-hover hover:text-ink;
+}
+@utility btn-danger {
+  @apply btn border-transparent text-missed-ink hover:bg-missed-soft;
+}
+@utility input {
+  @apply h-8 w-full rounded-[7px] border border-line-strong bg-white px-2.5 text-[13px] text-ink shadow-[0_1px_2px_rgba(24,24,27,0.04)] placeholder:text-subtle focus:border-accent-dot focus:ring-3 focus:ring-accent-soft focus:outline-none;
+}
+@utility label {
+  @apply mb-1.5 block text-xs font-medium text-muted;
+}
+@utility th {
+  @apply px-2.5 py-2.5 text-left text-xs font-medium text-subtle first:pl-3.5;
+}
+@utility td {
+  @apply h-[52px] border-t border-hover px-2.5 align-middle text-sm first:pl-3.5;
+}
+@utility pill {
+  @apply inline-flex h-6 items-center gap-1.5 rounded-md px-2 text-[12.5px] font-medium whitespace-nowrap;
+}
+@utility dot {
+  @apply inline-block size-[7px] shrink-0 rounded-full;
+}
+@utility avatar {
+  @apply inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[10.5px] font-semibold text-white;
+}
