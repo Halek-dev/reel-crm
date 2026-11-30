@@ -4,6 +4,9 @@ import { AuthForm } from "@/components/AuthForm";
 import { IconPlay } from "@/components/icons";
 import { getCurrentUser, hasAnyUser } from "@/lib/auth";
 
+// Must check the database on every request, not once at build time.
+export const dynamic = "force-dynamic";
+
 export default async function LoginPage() {
   if (!(await hasAnyUser())) redirect("/setup");
   if (await getCurrentUser()) redirect("/");

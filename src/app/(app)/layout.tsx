@@ -11,6 +11,9 @@ import { ensureGeneratedForRequest } from "@/lib/generate";
 import { Avatar, modelColor } from "@/lib/look";
 import { ukToday } from "@/lib/uktime";
 
+// Every page reads the database: render on each request, never at build time.
+export const dynamic = "force-dynamic";
+
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
 
