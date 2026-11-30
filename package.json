@@ -14,7 +14,8 @@
     "test": "vitest run",
     "db:migrate": "node scripts/migrate.mjs",
     "db:generate": "drizzle-kit generate",
-    "seed:demo": "tsx scripts/seed-demo.ts",
+    "demo:seed": "node scripts/demo-data.mjs seed",
+    "demo:clear": "node scripts/demo-data.mjs clear",
     "cron:ping": "node scripts/cron-ping.mjs",
     "user:login": "node scripts/set-login.mjs"
   },

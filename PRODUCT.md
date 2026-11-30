@@ -42,7 +42,7 @@ Product name "Reel CRM". No agency brand, logo or colours to follow; keep it neu
 
 ## Evidence on Hand
 
-Demo data only (scripts/seed-demo.ts: models Nova and Ana, 8 accounts, 20 demo reels). No real reel content, thumbnails, metrics or customer quotes exist; do not fabricate them.
+Demo data only (scripts/demo-data.mjs: models Nova, Ana and Lena, 11 accounts, 43 demo reels, 3 days of history). No real reel content, thumbnails, metrics or customer quotes exist; do not fabricate them.
 
 ## Product Principles
 

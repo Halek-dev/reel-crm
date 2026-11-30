@@ -10,7 +10,7 @@ board shows who posted what, and repeat rules stop an account getting the same r
 ```bash
 npm install
 npm run db:migrate   # creates local.db with the tables
-npm run seed:demo    # optional: demo models, accounts and 20 reels
+npm run demo:seed    # optional: demo models, accounts, reels and 3 days of history
 npm run dev
 ```
 
@@ -98,7 +98,8 @@ deploy. The next start applies it.
 | `npm test` | Run unit tests |
 | `npm run db:migrate` | Create or update the database tables (also runs on `npm start`) |
 | `npm run db:generate` | Create a migration after changing `src/db/schema.ts` |
-| `npm run seed:demo` | Add demo data to an empty database |
+| `npm run demo:seed` | Add demo data (models, accounts, reels, 3 days of history) to an empty database |
+| `npm run demo:clear -- --yes` | Delete all models, accounts, reels, tasks and alerts; keeps logins and settings |
 | `npm run build` / `npm start` | Production build, then migrate and serve |
 | `npm run cron:ping` | Call `/api/cron` once (for a Railway cron service) |
 | `npm run user:login -- email "password" "Name"` | Create an Admin, or reset that person's password |
