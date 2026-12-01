@@ -14,6 +14,7 @@ import {
   updateReel,
 } from "@/app/actions/reels";
 import { ActionForm, SubmitButton } from "@/components/ActionForm";
+import { CopyButton } from "@/components/CopyButton";
 import { EditDialog, Field } from "@/components/EditDialog";
 import { IconArrowDown, IconArrowUp, IconChevronDown, IconLink, IconPlus } from "@/components/icons";
 import { ModelSwatch } from "@/lib/look";
@@ -219,17 +220,20 @@ export default async function ReelsPage({ searchParams }: { searchParams: Search
                       <tr key={r.id} className={r.archived ? "bg-panel text-subtle" : "hover:bg-[#fafafb]"}>
                         <td className="td text-subtle tabular-nums">{r.archived ? "–" : r.position}</td>
                         <td className="td max-w-80">
-                          <a
-                            href={r.referenceLink}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex max-w-full items-center gap-2 font-medium hover:text-accent-ink"
-                          >
-                            <span className="text-faint">
-                              <IconLink size={14} />
-                            </span>
-                            <span className="truncate">{reelLabel(r)}</span>
-                          </a>
+                          <span className="inline-flex max-w-full items-center gap-1">
+                            <a
+                              href={r.referenceLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex min-w-0 items-center gap-2 font-medium hover:text-accent-ink"
+                            >
+                              <span className="text-faint">
+                                <IconLink size={14} />
+                              </span>
+                              <span className="truncate">{reelLabel(r)}</span>
+                            </a>
+                            <CopyButton text={r.referenceLink} />
+                          </span>
                           {r.archived && <div className="pl-[22px] text-[12.5px]">Archived</div>}
                         </td>
                         <td className="td">

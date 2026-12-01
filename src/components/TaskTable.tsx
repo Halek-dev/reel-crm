@@ -6,6 +6,7 @@ import { reelLabel, type EmptySlotRow, type TaskRow } from "@/lib/queries";
 import { formatDay } from "@/lib/uktime";
 import { ActionForm, SubmitButton } from "./ActionForm";
 import { ClickArea } from "./ClickArea";
+import { CopyButton } from "./CopyButton";
 import { IconLink, IconPlus, IconUndo } from "./icons";
 import { StatusPill } from "./StatusPill";
 
@@ -159,17 +160,20 @@ function AccountName({ t, selectHref, selected }: { t: TaskRow; selectHref?: (id
 
 function ReelLink({ t }: { t: TaskRow }) {
   return (
-    <a
-      href={t.referenceLink}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex max-w-full items-center gap-2 font-medium text-ink hover:text-accent-ink"
-    >
-      <span className="text-faint">
-        <IconLink size={14} />
-      </span>
-      <span className="truncate">{reelLabel(t)}</span>
-    </a>
+    <span className="inline-flex max-w-full items-center gap-1">
+      <a
+        href={t.referenceLink}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex min-w-0 items-center gap-2 font-medium text-ink hover:text-accent-ink"
+      >
+        <span className="text-faint">
+          <IconLink size={14} />
+        </span>
+        <span className="truncate">{reelLabel(t)}</span>
+      </a>
+      <CopyButton text={t.referenceLink} label={`Copy link for ${handleLabel(t.handle)}`} />
+    </span>
   );
 }
 

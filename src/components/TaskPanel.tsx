@@ -7,6 +7,7 @@ import { reelLabel, type TaskEventRow, type TaskRow } from "@/lib/queries";
 import { formatMoment } from "@/lib/uktime";
 import { IconCheck, IconExternal, IconUndo, IconX } from "./icons";
 import { ActionForm, SubmitButton } from "./ActionForm";
+import { CopyButton } from "./CopyButton";
 import { RevealOnOpen } from "./RevealOnOpen";
 import { StatusPill } from "./StatusPill";
 
@@ -119,16 +120,17 @@ export function TaskPanel({
           </>
         )}
         <dt className="text-subtle">Reference</dt>
-        <dd className="m-0 min-w-0">
+        <dd className="m-0 -my-1 flex min-w-0 items-center gap-1">
           <a
             href={t.referenceLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex max-w-full items-center gap-1.5 font-medium text-accent-ink hover:underline hover:underline-offset-2"
+            className="inline-flex min-w-0 items-center gap-1.5 font-medium text-accent-ink hover:underline hover:underline-offset-2"
           >
             <span className="truncate">{t.referenceLink.replace(/^https?:\/\/(www\.)?/, "")}</span>
             <IconExternal size={13} />
           </a>
+          <CopyButton text={t.referenceLink} />
         </dd>
         <dt className="text-subtle">Why this reel</dt>
         <dd className="m-0 leading-[1.45] text-ink-2">

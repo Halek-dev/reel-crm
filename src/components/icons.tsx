@@ -76,6 +76,12 @@ export const IconLink = (p: P) => (
     <path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" />
   </Svg>
 );
+export const IconCopy = (p: P) => (
+  <Svg {...p}>
+    <rect x="9" y="9" width="11" height="11" rx="2" />
+    <path d="M15 9V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7a2 2 0 002 2h3" />
+  </Svg>
+);
 export const IconX = (p: P) => (
   <Svg {...p} stroke={2.2}>
     <path d="M6 6l12 12M18 6L6 18" />

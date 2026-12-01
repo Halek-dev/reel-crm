@@ -1,5 +1,6 @@
 import { and, asc, eq, or, sql, type AnyColumn } from "drizzle-orm";
 import Link from "next/link";
+import { CopyButton } from "@/components/CopyButton";
 import { IconExternal } from "@/components/icons";
 import { StatusPill } from "@/components/StatusPill";
 import { TopBar } from "@/components/TopBar";
@@ -136,6 +137,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
                   Reference
                   <IconExternal size={12} />
                 </a>
+                <CopyButton text={r.referenceLink} />
               </li>
             ))}
           </Section>
