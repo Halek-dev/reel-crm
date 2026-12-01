@@ -149,6 +149,28 @@ describe("assignReels", () => {
     expect(assignments).toEqual([]);
   });
 
+  it("spread: a refill reuses reels when every reel is already on the day", () => {
+    // Late-day refill (new account, bigger Day plan): nothing fresh is left,
+    // but reels other accounts have today are still allowed.
+    const { assignments, empty } = assignReels({
+      accounts: [acc(3, GUITAR, 2)],
+      reels: [
+        { id: 101, variantId: null },
+        { id: 102, variantId: null },
+      ],
+      used: ["a1:r101", "a2:r102"],
+      dayUse: [
+        { reelId: 101, accountId: 1, modelId: 1 },
+        { reelId: 102, accountId: 2, modelId: 1 },
+      ],
+    });
+    expect(assignments).toEqual([
+      { accountId: 3, reelId: 101 },
+      { accountId: 3, reelId: 102 },
+    ]);
+    expect(empty).toEqual([]);
+  });
+
   it("gives each account two different reels by default slot count", () => {
     const { assignments } = assignReels({
       accounts: [acc(1, GUITAR, 2), acc(2, GUITAR, 2)],

@@ -147,9 +147,11 @@ export function assignReels(input: {
 
   // Pass 0 only hands out reels nobody has on the day yet (fresh first);
   // later passes may reuse a reel on another account if the rules allow.
+  // Pass 1 always runs, even when pass 0 found nothing fresh (e.g. a refill
+  // late in the day when every reel is already on some account).
   let pass = 0;
   let progressed = true;
-  while (progressed) {
+  while (progressed || pass === 1) {
     progressed = false;
     for (const reel of reels) {
       if (pass === 0 && day.usedToday(reel.id)) continue;
