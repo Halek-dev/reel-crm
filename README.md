@@ -51,7 +51,9 @@ The database side is `src/lib/generate.ts`.
 The app is one Railway service plus one **Volume** (a persistent disk) that holds the SQLite database
 file. No other storage is needed: reels are stored as links, nothing is uploaded.
 
-On start, `npm start` first applies database migrations (`scripts/migrate.mjs`), then starts Next.js.
+On start, `npm start` (`scripts/start.mjs`) first applies database migrations (`scripts/migrate.mjs`), then starts
+Next.js. It also turns a normal stop (Railway replacing the old copy on redeploy) into a clean exit, so
+redeploys are not reported as crashes.
 Migrations run at start rather than in a pre-deploy command because Railway only attaches volumes to the
 running service. When a volume is attached, the database lives at `<volume mount path>/reel-crm.db`
 automatically (Railway sets `RAILWAY_VOLUME_MOUNT_PATH`), so no database variable is needed.
