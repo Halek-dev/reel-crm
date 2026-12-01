@@ -7,6 +7,7 @@ import { reelLabel, type TaskRow } from "@/lib/queries";
 import { formatMoment } from "@/lib/uktime";
 import { IconCheck, IconExternal, IconUndo, IconX } from "./icons";
 import { ActionForm, SubmitButton } from "./ActionForm";
+import { RevealOnOpen } from "./RevealOnOpen";
 import { StatusPill } from "./StatusPill";
 
 export type ReelChoice = { id: number; label: string; any: boolean; usedToday: boolean };
@@ -50,6 +51,7 @@ export function TaskPanel({
       aria-label={`Task for ${handleLabel(t.handle)}`}
       className="order-first flex w-full shrink-0 flex-col gap-5 border-b border-line bg-white px-4 py-5 lg:order-none lg:sticky lg:border-b-0 lg:top-0 lg:max-h-screen lg:w-[280px] lg:overflow-y-auto lg:border-t-0 lg:border-l"
     >
+      <RevealOnOpen id={t.id} />
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <h2 className="m-0 text-[17px] font-semibold tracking-[-0.01em] text-balance">{reelLabel(t)}</h2>
