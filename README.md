@@ -51,9 +51,10 @@ The database side is `src/lib/generate.ts`.
 The app is one Railway service plus one **Volume** (a persistent disk) that holds the SQLite database
 file. No other storage is needed: reels are stored as links, nothing is uploaded.
 
-On start, `npm start` (`scripts/start.mjs`) first applies database migrations (`scripts/migrate.mjs`), then starts
-Next.js. It also turns a normal stop (Railway replacing the old copy on redeploy) into a clean exit, so
-redeploys are not reported as crashes.
+On start, `scripts/start.mjs` (what `npm start` runs) first applies database migrations (`scripts/migrate.mjs`),
+then starts Next.js. It also turns a normal stop (Railway replacing the old copy on redeploy) into a clean exit.
+On Railway, set the start command to `node scripts/start.mjs` (step 2): npm itself exits with an error when
+it is stopped, so starting through npm makes every redeploy look like a crash.
 Migrations run at start rather than in a pre-deploy command because Railway only attaches volumes to the
 running service. When a volume is attached, the database lives at `<volume mount path>/reel-crm.db`
 automatically (Railway sets `RAILWAY_VOLUME_MOUNT_PATH`), so no database variable is needed.
@@ -61,7 +62,8 @@ automatically (Railway sets `RAILWAY_VOLUME_MOUNT_PATH`), so no database variabl
 1. **Put the code on GitHub.** This folder (`app/`) is the project. If the GitHub repository contains the
    parent folder instead, set the service's **Root Directory** to `/app` in step 2.
 2. **Create the service.** In Railway: New Project → Deploy from GitHub repo → pick the repository.
-   Railway detects Node.js and uses `npm run build` and `npm start` from `package.json` (Node 24 from `engines`).
+   Railway detects Node.js and runs `npm run build` (Node 24 from `engines`). In the service's
+   Settings → Deploy, set **Custom Start Command** to `node scripts/start.mjs`.
 3. **Add the volume.** Right-click the service (or Settings) → Attach Volume, mount path `/data`.
    The database is tiny; the smallest size is plenty.
 4. **Health check.** Service Settings → Deploy → Healthcheck Path: `/api/health`.
