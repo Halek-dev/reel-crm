@@ -1,9 +1,9 @@
 "use server";
 
-import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
-import { accounts, alerts, dayPlans, runs, tasks, variants } from "@/db/schema";
+import { accounts, alerts, dayPlans, reels, runs, taskEvents, tasks, variants, type TaskEventKind } from "@/db/schema";
 import { eligibleReels } from "@/lib/assign";
 import { requireAdmin, requireUser } from "@/lib/auth";
 import { libraryReels, rulesFrom, runAssignment, usageFor } from "@/lib/generate";
@@ -13,6 +13,11 @@ import type { FormState } from "./auth";
 
 const refresh = () => revalidatePath("/", "layout");
 
+/** Records what someone did to a task, for the activity list. */
+async function logEvent(taskId: number, userId: number, kind: TaskEventKind, detail: string | null = null) {
+  await db.insert(taskEvents).values({ taskId, userId, kind, detail });
+}
+
 /** Only today and tomorrow can be planned or re-run. */
 function plannableDate(date: string) {
   const today = ukToday();
@@ -21,17 +26,24 @@ function plannableDate(date: string) {
 
 export async function takeTask(taskId: number) {
   const user = await requireUser();
-  await db
+  const changed = await db
     .update(tasks)
     .set({ takenById: user.id })
-    .where(and(eq(tasks.id, taskId), isNull(tasks.takenById)));
+    .where(and(eq(tasks.id, taskId), isNull(tasks.takenById)))
+    .returning({ id: tasks.id });
+  if (changed.length) await logEvent(taskId, user.id, "taken");
   refresh();
 }
 
 export async function releaseTask(taskId: number) {
   const user = await requireUser();
   const cond = user.role === "admin" ? eq(tasks.id, taskId) : and(eq(tasks.id, taskId), eq(tasks.takenById, user.id));
-  await db.update(tasks).set({ takenById: null }).where(cond);
+  const changed = await db
+    .update(tasks)
+    .set({ takenById: null })
+    .where(and(cond, isNotNull(tasks.takenById)))
+    .returning({ id: tasks.id });
+  if (changed.length) await logEvent(taskId, user.id, "released");
   refresh();
 }
 
@@ -44,27 +56,31 @@ export async function advanceTask(taskId: number) {
     task.status === "assigned"
       ? { status: "made" as const, madeAt: new Date() }
       : { status: "posted" as const, postedAt: new Date(), postedById: user.id };
-  await db
+  const changed = await db
     .update(tasks)
     .set({ ...next, takenById: task.takenById ?? user.id })
-    .where(and(eq(tasks.id, taskId), eq(tasks.status, task.status)));
+    .where(and(eq(tasks.id, taskId), eq(tasks.status, task.status)))
+    .returning({ id: tasks.id });
+  if (changed.length) await logEvent(taskId, user.id, next.status);
   refresh();
 }
 
 /** One step back, for mistakes: Posted → Made → Assigned. */
 export async function revertTask(taskId: number) {
-  await requireUser();
+  const user = await requireUser();
   const [task] = await db.select().from(tasks).where(eq(tasks.id, taskId)).limit(1);
   if (!task) return;
   if (task.status === "posted") {
     await db.update(tasks).set({ status: "made", postedAt: null, postedById: null }).where(eq(tasks.id, taskId));
+    await logEvent(taskId, user.id, "undone", "Made");
   } else if (task.status === "made") {
     await db.update(tasks).set({ status: "assigned", madeAt: null }).where(eq(tasks.id, taskId));
+    await logEvent(taskId, user.id, "undone", "To make");
   }
   refresh();
 }
 
-export async function saveStats(taskId: number, fd: FormData) {
+export async function saveStats(taskId: number, _prev: FormState, fd: FormData): Promise<FormState> {
   await requireUser();
   const num = (k: string) => {
     const v = String(fd.get(k) ?? "").replace(/[,\s]/g, "");
@@ -77,6 +93,7 @@ export async function saveStats(taskId: number, fd: FormData) {
     .set({ views: num("views"), likes: num("likes") })
     .where(and(eq(tasks.id, taskId), ne(tasks.status, "missed")));
   refresh();
+  return { ok: "Saved." };
 }
 
 /** Admin: assign or fill empty slots for today or tomorrow now. */
@@ -160,7 +177,7 @@ export async function setDayPlan(date: string, accountId: number, reels: number)
  * one the repeat rules allow. The rules always apply.
  */
 export async function swapTaskReel(taskId: number, _prev: FormState, fd: FormData): Promise<FormState> {
-  await requireUser();
+  const user = await requireUser();
   const [task] = await db
     .select({
       id: tasks.id,
@@ -198,7 +215,13 @@ export async function swapTaskReel(taskId: number, _prev: FormState, fd: FormDat
         : "No other reel is available for this account. Add reels to the library.",
     };
   }
+  const [old] = await db
+    .select({ title: reels.title, link: reels.referenceLink })
+    .from(reels)
+    .where(eq(reels.id, task.reelId))
+    .limit(1);
   await db.update(tasks).set({ reelId: pick.id }).where(eq(tasks.id, taskId));
+  await logEvent(taskId, user.id, "swapped", old ? old.title || old.link : null);
   refresh();
   return undefined;
 }

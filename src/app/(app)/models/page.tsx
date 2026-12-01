@@ -78,6 +78,7 @@ export default async function ModelsPage() {
               </EditDialog>
               <ActionForm
                 action={deleteModel.bind(null, m.id)}
+                compact
                 confirm={`Delete ${m.name} and its variants?`}
                 className="flex flex-col items-end"
               >
@@ -109,6 +110,7 @@ export default async function ModelsPage() {
                       </EditDialog>
                       <ActionForm
                         action={deleteVariant.bind(null, v.id)}
+                        compact
                         confirm={`Delete the ${v.name} variant?`}
                         className="flex flex-col items-end"
                       >
@@ -195,6 +197,7 @@ export default async function ModelsPage() {
                                 </form>
                                 <ActionForm
                                   action={deleteAccount.bind(null, a.id)}
+                                  compact
                                   confirm={`Delete ${handleLabel(a.handle)}?`}
                                   className="flex flex-col items-end"
                                 >

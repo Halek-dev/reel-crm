@@ -4,6 +4,7 @@ import {
   createList,
   createReel,
   deleteList,
+  deleteReel,
   importReels,
   moveList,
   moveReel,
@@ -133,6 +134,7 @@ export default async function ReelsPage({ searchParams }: { searchParams: Search
               </EditDialog>
               <ActionForm
                 action={deleteList.bind(null, list.id)}
+                compact
                 confirm={`Delete the list "${list.name}"?`}
                 className="flex flex-col items-end"
               >
@@ -292,6 +294,15 @@ export default async function ReelsPage({ searchParams }: { searchParams: Search
                             <form action={setReelArchived.bind(null, r.id, !r.archived)}>
                               <button className="btn-ghost">{r.archived ? "Restore" : "Archive"}</button>
                             </form>
+                            {used.length === 0 && (
+                              <ActionForm
+                                action={deleteReel.bind(null, r.id)}
+                                compact
+                                confirm={`Delete ${r.title || r.referenceLink.replace(/^https?:\/\/(www\.)?/, "")}? This can’t be undone.`}
+                              >
+                                <SubmitButton className="btn-danger">Delete</SubmitButton>
+                              </ActionForm>
+                            )}
                           </div>
                         </td>
                       </tr>

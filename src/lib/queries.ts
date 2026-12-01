@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, gte, inArray, isNull, lte, ne, or, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { db } from "@/db";
-import { accounts, alerts, models, reelLists, reels, tasks, users, variants, type TaskStatus } from "@/db/schema";
+import { accounts, alerts, models, reelLists, reels, taskEvents, tasks, users, variants, type TaskStatus } from "@/db/schema";
 import { eligibleReels } from "./assign";
 import { libraryReels, rulesFrom, slotsFor, usageFor } from "./generate";
 import { getSettings } from "./settings";
@@ -200,3 +200,15 @@ export async function getAccountOptions() {
     label: `${r.handle ? `@${r.handle}` : "Pending account"} · ${r.modelName} ${r.variantName}`,
   }));
 }
+
+/** What people did to one task, newest first (for the task panel's activity list). */
+export async function getTaskEvents(taskId: number) {
+  return db
+    .select({ id: taskEvents.id, kind: taskEvents.kind, detail: taskEvents.detail, at: taskEvents.at, userName: users.name })
+    .from(taskEvents)
+    .leftJoin(users, eq(taskEvents.userId, users.id))
+    .where(eq(taskEvents.taskId, taskId))
+    .orderBy(desc(taskEvents.at), desc(taskEvents.id));
+}
+
+export type TaskEventRow = Awaited<ReturnType<typeof getTaskEvents>>[number];

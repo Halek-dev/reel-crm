@@ -110,6 +110,28 @@ export const tasks = sqliteTable(
   (t) => [index("tasks_date").on(t.date), index("tasks_reel").on(t.reelId)],
 );
 
+export const TASK_EVENT_KINDS = ["taken", "released", "made", "posted", "undone", "swapped"] as const;
+export type TaskEventKind = (typeof TASK_EVENT_KINDS)[number];
+
+/** What people did to a task, for the activity list in the task panel. */
+export const taskEvents = sqliteTable(
+  "task_events",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    taskId: integer("task_id")
+      .notNull()
+      .references(() => tasks.id, { onDelete: "cascade" }),
+    userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
+    kind: text("kind", { enum: TASK_EVENT_KINDS }).notNull(),
+    /** Extra text, e.g. the reel a swap replaced or the step an undo went back to. */
+    detail: text("detail"),
+    at: integer("at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+  },
+  (t) => [index("task_events_task").on(t.taskId)],
+);
+
 /**
  * Per-day override of how many reels an account gets (0 = day off).
  * Without a row the account's own reels-per-day (or the default) applies.

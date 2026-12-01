@@ -103,7 +103,7 @@ deploy. The next start applies it.
 | `npm run db:migrate` | Create or update the database tables (also runs on `npm start`) |
 | `npm run db:generate` | Create a migration after changing `src/db/schema.ts` |
 | `npm run demo:seed` | Add demo data (models, accounts, reels, 3 days of history) to an empty database |
-| `npm run demo:clear -- --yes` | Delete all models, accounts, reels, tasks and alerts; keeps logins and settings |
+| `npm run demo:clear -- --yes` | Delete all models, accounts, reels, tasks (with their activity) and alerts; keeps logins and settings |
 | `npm run build` / `npm start` | Production build, then migrate and serve |
 | `npm run cron:ping` | Call `/api/cron` once (for a Railway cron service) |
 | `npm run user:login -- email "password" "Name"` | Create an Admin, or reset that person's password |

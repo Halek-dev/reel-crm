@@ -3,7 +3,7 @@ import { advanceTask, releaseTask, revertTask, saveStats, swapTaskReel, takeTask
 import type { UsageScope } from "@/lib/assign";
 import type { CurrentUser } from "@/lib/auth";
 import { Avatar, handleLabel } from "@/lib/look";
-import { reelLabel, type TaskRow } from "@/lib/queries";
+import { reelLabel, type TaskEventRow, type TaskRow } from "@/lib/queries";
 import { formatMoment } from "@/lib/uktime";
 import { IconCheck, IconExternal, IconUndo, IconX } from "./icons";
 import { ActionForm, SubmitButton } from "./ActionForm";
@@ -20,6 +20,7 @@ export function TaskPanel({
   trackStats,
   closeHref,
   choices = [],
+  events = [],
 }: {
   task: TaskRow;
   user: CurrentUser;
@@ -28,6 +29,8 @@ export function TaskPanel({
   closeHref: string;
   /** Other reels this task could take under the repeat rules. */
   choices?: ReelChoice[];
+  /** What people did to this task, newest first. */
+  events?: TaskEventRow[];
 }) {
   const open = t.status === "assigned" || t.status === "made";
   const canRelease = t.takenById && open && (t.takenById === user.id || user.role === "admin");
@@ -40,11 +43,35 @@ export function TaskPanel({
           ? handleLabel(t.handle)
           : null;
 
-  const activity = [
-    t.postedAt && { at: t.postedAt, text: `Posted${(t.postedByName ?? t.takenByName) ? ` by ${t.postedByName ?? t.takenByName}` : ""}` },
-    t.madeAt && { at: t.madeAt, text: "Marked made" },
-    { at: t.createdAt, text: "Assigned by the daily plan" },
+  const by = (name: string | null) => (name ? ` by ${name}` : "");
+  const eventText = (e: TaskEventRow) => {
+    switch (e.kind) {
+      case "taken":
+        return `Taken${by(e.userName)}`;
+      case "released":
+        return `Released${by(e.userName)}`;
+      case "made":
+        return `Marked made${by(e.userName)}`;
+      case "posted":
+        return `Posted${by(e.userName)}`;
+      case "undone":
+        return `Moved back to ${e.detail ?? "the previous step"}${by(e.userName)}`;
+      case "swapped":
+        return `Reel swapped${by(e.userName)}${e.detail ? ` (was ${e.detail.replace(/^https?:\/\/(www\.)?/, "")})` : ""}`;
+    }
+  };
+  const logged = new Set(events.map((e) => e.kind));
+  // Tasks from before the activity log only have their made/posted times.
+  const legacy = [
+    !logged.has("posted") &&
+      t.postedAt && { at: t.postedAt, text: `Posted${by(t.postedByName ?? t.takenByName)}` },
+    !logged.has("made") && t.madeAt && { at: t.madeAt, text: "Marked made" },
   ].filter(Boolean) as { at: Date; text: string }[];
+  const activity = [
+    ...events.map((e) => ({ at: e.at, text: eventText(e) })),
+    ...legacy,
+    { at: t.createdAt, text: "Assigned by the daily plan" },
+  ].sort((a, b) => b.at.getTime() - a.at.getTime());
 
   return (
     <aside
@@ -169,7 +196,7 @@ export function TaskPanel({
       )}
 
       {trackStats && t.status === "posted" && (
-        <form action={saveStats.bind(null, t.id)} className="flex flex-col gap-2 border-t border-hover pt-4">
+        <ActionForm action={saveStats.bind(null, t.id)} resetOnSuccess={false} className="flex flex-col gap-2 border-t border-hover pt-4">
           <h3 className="m-0 text-[13px] font-semibold">Results</h3>
           <div className="flex gap-2">
             <label className="flex-1">
@@ -181,15 +208,15 @@ export function TaskPanel({
               <input name="likes" defaultValue={t.likes ?? ""} inputMode="numeric" className="input" />
             </label>
           </div>
-          <button className="btn-secondary self-start">Save results</button>
-        </form>
+          <SubmitButton className="btn-secondary self-start">Save results</SubmitButton>
+        </ActionForm>
       )}
 
       <div className="flex flex-col gap-3 border-t border-hover pt-4">
         <h3 className="m-0 text-[13px] font-semibold">Activity</h3>
         <ol className="m-0 flex list-none flex-col gap-3 p-0 text-[13px] text-ink-2">
-          {activity.map((a) => (
-            <li key={a.text} className="flex gap-2.5">
+          {activity.map((a, i) => (
+            <li key={i} className="flex gap-2.5">
               <span className="w-[78px] shrink-0 text-subtle tabular-nums">{formatMoment(a.at, t.date)}</span>
               {a.text}
             </li>

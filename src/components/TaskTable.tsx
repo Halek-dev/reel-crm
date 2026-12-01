@@ -4,6 +4,7 @@ import type { CurrentUser } from "@/lib/auth";
 import { Avatar, handleLabel, ModelSwatch } from "@/lib/look";
 import { reelLabel, type EmptySlotRow, type TaskRow } from "@/lib/queries";
 import { formatDay } from "@/lib/uktime";
+import { ActionForm, SubmitButton } from "./ActionForm";
 import { ClickArea } from "./ClickArea";
 import { IconLink, IconPlus, IconUndo } from "./icons";
 import { StatusPill } from "./StatusPill";
@@ -225,7 +226,7 @@ function Actions({ t }: { t: TaskRow }) {
 
 function StatsForm({ t }: { t: TaskRow }) {
   return (
-    <form action={saveStats.bind(null, t.id)} className="flex items-center gap-1.5">
+    <ActionForm action={saveStats.bind(null, t.id)} compact resetOnSuccess={false} className="flex items-center gap-1.5">
       <input
         name="views"
         defaultValue={t.views ?? ""}
@@ -242,8 +243,8 @@ function StatsForm({ t }: { t: TaskRow }) {
         className="input h-7 w-20"
         aria-label={`Likes for ${handleLabel(t.handle)}`}
       />
-      <button className="btn-ghost h-7 px-2">Save</button>
-    </form>
+      <SubmitButton className="btn-ghost h-7 px-2">Save</SubmitButton>
+    </ActionForm>
   );
 }
 

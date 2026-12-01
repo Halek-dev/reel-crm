@@ -1,6 +1,6 @@
 ﻿"use server";
 
-import { and, asc, count, eq, max, ne } from "drizzle-orm";
+import { and, asc, count, eq, gt, max, ne, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
@@ -212,4 +212,21 @@ export async function importReels(listId: number, _p: FormState, fd: FormData): 
   await topUpPlannedDays();
   refresh();
   return { ok: `Imported ${fresh.length} reel${fresh.length === 1 ? "" : "s"}.${skippedNote}` };
+}
+
+/** Deletes a reel that was never given to any account (otherwise archive it, to keep the history). */
+export async function deleteReel(id: number): Promise<FormState> {
+  await requireAdmin();
+  const [{ n }] = await db.select({ n: count() }).from(tasks).where(eq(tasks.reelId, id));
+  if (n) return { error: "This reel has been given to an account before, so it’s kept for the history. Archive it instead." };
+  const [gone] = await db.delete(reels).where(eq(reels.id, id)).returning({ listId: reels.listId, position: reels.position });
+  // Close the gap so the list stays numbered 1, 2, 3…
+  if (gone) {
+    await db
+      .update(reels)
+      .set({ position: sql`${reels.position} - 1` })
+      .where(and(eq(reels.listId, gone.listId), gt(reels.position, gone.position)));
+  }
+  refresh();
+  return undefined;
 }

@@ -13,7 +13,7 @@ import { runs } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { ensureGeneratedForRequest } from "@/lib/generate";
 import { intParam, param, statusParam, type SearchParams } from "@/lib/params";
-import { getDayPlan, getEmptySlots, getModelTree, getReelChoices, getTasks } from "@/lib/queries";
+import { getDayPlan, getEmptySlots, getModelTree, getReelChoices, getTaskEvents, getTasks } from "@/lib/queries";
 import { getSettings } from "@/lib/settings";
 import { addDays, formatDay, ukTime, ukToday } from "@/lib/uktime";
 
@@ -64,7 +64,10 @@ export default async function TodayPage({ searchParams }: { searchParams: Search
 
   const taskId = intParam(sp, "task");
   const selected = taskId ? live.find((t) => t.id === taskId) : undefined;
-  const choices = selected?.status === "assigned" ? await getReelChoices(selected) : [];
+  const [choices, events] = await Promise.all([
+    selected?.status === "assigned" ? getReelChoices(selected) : [],
+    selected ? getTaskEvents(selected.id) : [],
+  ]);
 
   const qs = (extra: Record<string, string | undefined>, drop: string[] = ["task"]) => {
     const next = new URLSearchParams();
@@ -249,6 +252,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Search
             trackStats={settings.trackStats}
             closeHref={qs({})}
             choices={choices}
+            events={events}
           />
         )}
       </div>

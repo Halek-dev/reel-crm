@@ -45,7 +45,7 @@ async function clear() {
     console.error("Run again with --yes to do it:  npm run demo:clear -- --yes");
     process.exit(1);
   }
-  const tables = ["alerts", "tasks", "day_plans", "runs", "reels", "reel_lists", "accounts", "variants", "models"];
+  const tables = ["alerts", "task_events", "tasks", "day_plans", "runs", "reels", "reel_lists", "accounts", "variants", "models"];
   await db.batch(tables.map((t) => `delete from ${t}`), "write");
   console.log(`Cleared ${tables.join(", ")}. Logins and settings kept.`);
 }
