@@ -154,8 +154,16 @@ async function seed() {
     });
   }
 
+  // A day planned while the database was still empty (e.g. on the first visit)
+  // counts as planned with nothing in it, and the app would not plan it again.
+  // Forget those so today and tomorrow are planned with the demo accounts.
+  await db.execute({
+    sql: "delete from runs where date >= ? and not exists (select 1 from tasks where tasks.date = runs.date)",
+    args: [ukDay(0)],
+  });
+
   console.log(
-    `Demo data added: 3 models, 5 variants, ${accounts.length} accounts (1 pending, 1 paused), ` +
+    `Demo data added:3 models, 5 variants, ${accounts.length} accounts (1 pending, 1 paused), ` +
       `${n} reels in 3 lists, ${taskCount} past tasks over 3 days.`,
   );
   console.log("Open the app: today's reels are assigned on the first page load.");
